@@ -1,0 +1,212 @@
+<div class="p-6 bg-gray-100 min-h-screen">
+
+  <!-- Header -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-3">
+    <div>
+      <h1 class="text-2xl font-semibold text-textPrimary">Student List</h1>
+      <p class="text-sm text-textSecondary">Manage all registered students</p>
+    </div>
+
+    <button (click)="addStudent()" class="px-5 py-2.5 rounded-lg text-white font-medium
+             bg-gradient-to-r from-primary to-secondary
+             hover:from-primary-dark hover:to-secondary-dark
+             shadow-md transition flex items-center gap-2">
+      <i class="ri-add-line"></i> Add Student
+    </button>
+  </div>
+
+  <!-- Table Card -->
+  <div class="bg-surface rounded-xl shadow overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="bg-primary/10 text-textPrimary">
+        <tr>
+          <th class="px-6 py-4 font-semibold">ID</th>
+          <th class="px-6 py-4 font-semibold">Name</th>
+          <th class="px-6 py-4 font-semibold">Class</th>
+          <th class="px-6 py-4 font-semibold">Email</th>
+          <th class="px-6 py-4 font-semibold">Age</th>
+          <th class="px-6 py-4 font-semibold">Address</th>
+          <th class="px-6 py-4 font-semibold">Phone</th>
+          <th class="px-6 py-4 font-semibold text-center">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let student of students$ | async; trackBy: trackByStudentId"
+          class="border-b last:border-none hover:bg-gray-50 transition">
+          <td class="px-6 py-4 text-center">{{ student.id }}</td>
+          <td class="px-6 py-4 text-center">{{ student.name }}</td>
+          <td class="px-6 py-4 text-center">{{ student.class }}</td>
+          <td class="px-6 py-4 text-center">{{ student.email }}</td>
+          <td class="px-6 py-4 text-center">{{ student.age }}</td>
+          <td class="px-6 py-4 text-center">{{ student.address }}</td>
+          <td class="px-6 py-4 text-center">{{ student.phone }}</td>
+
+
+          <td class="flex gap-3 justify-center px-6 py-4">
+            <button (click)="editStudent(student)" class="text-primary hover:text-primary-dark transition border border-primary/30 rounded-md py-1 px-1.5  hover:bg-primary/10 transition
+">
+              <i class="ri-edit-line"></i>
+            </button>
+            <button (click)="openDeleteConfirm(student)" class=" text-red-500 hover:text-red-600 transition border
+              border-red-500/30 rounded-md py-1 px-1.5 hover:bg-red-500/10 transition ">
+              <i class=" ri-delete-bin-line"></i>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+
+  <!-- Modal -->
+  <div *ngIf="isModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 ">
+    <div class="bg-white w-full h-full max-w-lg rounded-xl p-6 relative overflow-y-auto">
+      <h2 class="text-xl font-semibold mb-4">{{ editingStudent ? 'Edit Student' : 'Add Student' }}</h2>
+
+      <form [formGroup]="studentForm" (ngSubmit)="submitForm()" class="space-y-4">
+
+        <!-- Name -->
+        <div>
+          <input type="text" placeholder="Name" formControlName="name" class="w-full
+border border-primary/40 focus:border-primary
+px-4 py-2.5
+rounded-lg
+focus:ring-2 focus:ring-primary/30
+focus:outline-none focus-visible:outline-none
+transition" />
+          <div *ngIf="f['name'].touched && f['name'].invalid" class="text-red-500 text-sm mt-1">
+            <span *ngIf="f['name'].errors?.['required']">Name is required.</span>
+            <span *ngIf="f['name'].errors?.['minlength']">Name must be at least 3 characters.</span>
+          </div>
+        </div>
+
+        <div>
+          <input type="text" placeholder="Class" formControlName="class" class="w-full
+border border-primary/40 focus:border-primary
+px-4 py-2.5
+rounded-lg
+focus:ring-2 focus:ring-primary/30
+focus:outline-none focus-visible:outline-none
+transition" />
+          <div *ngIf="f['class'].touched && f['class'].invalid" class="text-red-500 text-sm mt-1">
+            <span *ngIf="f['class'].errors?.['required']">Class is required.</span>
+          </div>
+        </div>
+
+        <!-- Age -->
+        <div>
+          <input type="number" placeholder="Age" formControlName="age" class="w-full
+border border-primary/40 focus:border-primary
+px-4 py-2.5
+rounded-lg
+focus:ring-2 focus:ring-primary/30
+focus:outline-none focus-visible:outline-none
+transition" />
+          <div *ngIf="f['age'].touched && f['age'].invalid" class="text-red-500 text-sm mt-1">
+            <span *ngIf="f['age'].errors?.['required']">Age is required.</span>
+            <span *ngIf="f['age'].errors?.['min']">Age must be at least 5.</span>
+            <span *ngIf="f['age'].errors?.['max']">Age must be below 100.</span>
+          </div>
+        </div>
+
+        <!-- Address -->
+        <div>
+          <input type="text" placeholder="Address" formControlName="address" class="w-full
+border border-primary/40 focus:border-primary
+px-4 py-2.5
+rounded-lg
+focus:ring-2 focus:ring-primary/30
+focus:outline-none focus-visible:outline-none
+transition" />
+          <div *ngIf="f['address'].touched && f['address'].invalid" class="text-red-500 text-sm mt-1">
+            <span *ngIf="f['address'].errors?.['required']">Address is required.</span>
+            <span *ngIf="f['address'].errors?.['minlength']">Address must be at least 5 characters.</span>
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div>
+          <input type="email" placeholder="Email" formControlName="email" class="w-full
+border border-primary/40 focus:border-primary
+px-4 py-2.5
+rounded-lg
+focus:ring-2 focus:ring-primary/30
+focus:outline-none focus-visible:outline-none
+transition" />
+          <div *ngIf="f['email'].touched && f['email'].invalid" class="text-red-500 text-sm mt-1">
+            <span *ngIf="f['email'].errors?.['required']">Email is required.</span>
+            <span *ngIf="f['email'].errors?.['email']">Enter a valid email.</span>
+          </div>
+        </div>
+
+        <!-- Phone -->
+        <div>
+          <input type="text" placeholder="Phone" formControlName="phone" class="w-full
+border border-primary/40 focus:border-primary
+px-4 py-2.5
+rounded-lg
+focus:ring-2 focus:ring-primary/30
+focus:outline-none focus-visible:outline-none
+transition" />
+          <div *ngIf="f['phone'].touched && f['phone'].invalid" class="text-red-500 text-sm mt-1">
+            <span *ngIf="f['phone'].errors?.['required']">Phone is required.</span>
+            <span *ngIf="f['phone'].errors?.['pattern']">Enter valid phone number (10-15 digits).</span>
+          </div>
+        </div>
+
+
+        <div class="flex justify-end gap-3 pt-4 mt-auto">
+          <button type="button" (click)="closeModal()" class="px-4 py-2 rounded-lg bg-gray-200">
+            Cancel
+          </button>
+          <button type="submit" [disabled]="studentForm.invalid"
+            class="px-4 py-2 rounded-lg text-white bg-primary disabled:opacity-50 disabled:cursor-not-allowed">
+            {{ editingStudent ? 'Update' : 'Save' }}
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+  <!-- Delete Confirmation Modal -->
+  <div *ngIf="isDeleteModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+
+    <div class="bg-white w-full max-w-md rounded-xl p-6">
+
+      <!-- Icon -->
+      <div class="flex justify-center mb-4">
+        <div class="w-12 h-12 flex items-center justify-center rounded-full bg-red-100 text-red-500">
+          <i class="ri-delete-bin-6-line text-2xl"></i>
+        </div>
+      </div>
+
+      <!-- Title -->
+      <h3 class="text-lg font-semibold text-center mb-2">
+        Delete Student
+      </h3>
+
+      <!-- Message -->
+      <p class="text-sm text-gray-600 text-center mb-6">
+        Are you sure you want to delete
+        <span class="font-medium text-gray-800">
+          {{ studentToDelete?.name }}
+        </span>?
+        <br />
+        This action cannot be undone.
+      </p>
+
+      <!-- Actions -->
+      <div class="flex justify-end gap-3">
+        <button type="button" (click)="closeDeleteModal()" class="px-4 py-2 rounded-lg bg-gray-200">
+          Cancel
+        </button>
+
+        <button type="button" (click)="confirmDelete()"
+          class="px-4 py-2 rounded-lg text-white bg-red-500 hover:bg-red-600 transition">
+          Delete
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
